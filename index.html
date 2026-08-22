@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f8f4" />
+  <meta name="description" content="A simple daily diet effort tracker with meal ratings, calendar colors, and trends." />
+  <title>Daily Diet Check-In</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f1, #111511);
+  --card: light-dark(#ffffff, #192019);
+  --text: light-dark(#1d251d, #eef4ee);
+  --muted: light-dark(#667066, #aab5aa);
+  --border: light-dark(#dde3db, #303a30);
+  --accent: light-dark(#275f3d, #77c596);
+  --accent-soft: light-dark(#e6f1e9, #203c2b);
+  --shadow: 0 10px 30px rgba(30, 55, 35, 0.08);
+  --r1: light-dark(#f3c5c3, #6e3434);
+  --r2: light-dark(#f0d3ad, #705231);
+  --r3: light-dark(#ece4ad, #635c2d);
+  --r4: light-dark(#cde5bd, #3f6537);
+  --r5: light-dark(#9fd0aa, #2f6b43);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.shell { width: min(760px, 100%); margin: 0 auto; padding: 22px 16px 48px; }
+.topbar { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.eyebrow { margin:0 0 4px; font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); font-weight:800; }
+h1 { margin:0; font-size:clamp(1.8rem,7vw,2.6rem); letter-spacing:-.035em; }
+h2 { margin:0; font-size:1.15rem; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow); padding:18px; margin:14px 0; }
+.ghost-btn,.icon-btn,.primary-btn { min-height:44px; border-radius:12px; border:1px solid var(--border); color:var(--text); background:transparent; }
+.ghost-btn { padding:0 14px; }
+.icon-btn { width:44px; font-size:1.5rem; }
+.primary-btn { background:var(--accent); color:light-dark(#fff,#0e180f); border-color:transparent; padding:0 14px; font-weight:750; }
+.entry-head,.section-head { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:10px; text-align:center; }
+.entry-head .subtle { margin:3px 0 0; color:var(--muted); font-size:.9rem; }
+.rating-rows { margin-top:16px; display:grid; gap:10px; }
+.rating-row { display:grid; grid-template-columns:92px 1fr; align-items:center; gap:10px; }
+.rating-label { font-weight:700; }
+.stars { display:flex; justify-content:flex-end; gap:4px; }
+.star { width:44px; height:44px; border:0; background:transparent; color:light-dark(#c4cbc2,#4d574d); font-size:1.8rem; line-height:1; border-radius:10px; }
+.star.active { color:#e3a62f; }
+.star:focus-visible,.calendar-day:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset:2px; }
+.save-status { margin-top:12px; color:var(--muted); font-size:.83rem; text-align:right; min-height:1.2em; }
+.weekdays,.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.weekdays { margin:16px 0 7px; color:var(--muted); font-size:.72rem; text-align:center; font-weight:700; }
+.calendar-day { aspect-ratio:1/1; min-width:0; border:1px solid var(--border); background:transparent; color:var(--text); border-radius:12px; padding:5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+.calendar-day.empty { visibility:hidden; }
+.calendar-day.selected { box-shadow:inset 0 0 0 2px var(--accent); }
+.calendar-day.today .day-num { text-decoration:underline; text-underline-offset:3px; font-weight:850; }
+.calendar-day.r1 { background:var(--r1); } .calendar-day.r2 { background:var(--r2); } .calendar-day.r3 { background:var(--r3); } .calendar-day.r4 { background:var(--r4); } .calendar-day.r5 { background:var(--r5); }
+.day-num { font-size:.88rem; }
+.day-avg { font-size:.65rem; opacity:.8; }
+.legend { display:flex; gap:5px; align-items:center; justify-content:flex-end; margin-top:12px; color:var(--muted); font-size:.72rem; }
+.legend-swatch { width:19px; height:8px; border-radius:99px; }
+.legend .s1 { background:var(--r1); }.legend .s2 { background:var(--r2); }.legend .s3 { background:var(--r3); }.legend .s4 { background:var(--r4); }.legend .s5 { background:var(--r5); }
+.section-head.simple { grid-template-columns:1fr auto; text-align:left; }
+select,input { min-height:44px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); padding:0 12px; font-size:16px; }
+.trend-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0; }
+.trend-summary div { background:var(--accent-soft); border-radius:14px; padding:11px; min-width:0; }
+.trend-summary strong,.trend-summary span { display:block; }
+.trend-summary strong { font-size:1.25rem; }
+.trend-summary span { color:var(--muted); font-size:.71rem; margin-top:2px; }
+.trend-bars { height:130px; display:flex; align-items:flex-end; gap:3px; padding:10px 2px 0; border-bottom:1px solid var(--border); overflow:hidden; }
+.trend-bar { flex:1 1 0; min-width:2px; border-radius:5px 5px 0 0; background:var(--accent); opacity:.75; }
+.trend-bar.empty { height:3px !important; opacity:.14; }
+.meal-averages { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:14px; }
+.meal-avg { text-align:center; border:1px solid var(--border); border-radius:13px; padding:9px 4px; }
+.meal-avg strong,.meal-avg span { display:block; }
+.meal-avg strong { font-size:1rem; }.meal-avg span { font-size:.67rem; color:var(--muted); text-transform:capitalize; }
+.settings-card summary { font-weight:800; cursor:pointer; }
+.settings-card p { color:var(--muted); }
+.settings-card label { display:block; font-weight:700; margin-bottom:6px; }
+.sync-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+.sync-row input { width:100%; min-width:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.8rem; }
+.fineprint { font-size:.8rem; margin-bottom:0; }
+@media (max-width:480px) {
+  .shell { padding-left:12px; padding-right:12px; }
+  .card { border-radius:18px; padding:14px; }
+  .rating-row { grid-template-columns:78px 1fr; gap:4px; }
+  .rating-label { font-size:.9rem; }
+  .stars { gap:0; }
+  .star { width:min(44px,18vw); padding:0; }
+  .calendar-grid,.weekdays { gap:4px; }
+  .calendar-day { border-radius:9px; padding:2px; }
+  .trend-summary { grid-template-columns:1fr 1fr 1fr; }
+  .trend-summary div { padding:8px; }
+  .meal-averages { grid-template-columns:repeat(2,1fr); }
+  .sync-row { grid-template-columns:1fr; }
+}
+.backup-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.file-label { display:inline-flex; align-items:center; justify-content:center; padding:0 14px; cursor:pointer; }
+.visually-hidden { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
+
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Daily Diet Check-In</p>
+        <h1>How did today go?</h1>
+      </div>
+      <button id="todayBtn" class="ghost-btn" type="button">Today</button>
+    </header>
+
+    <section class="card entry-card" aria-labelledby="entryDateHeading">
+      <div class="entry-head">
+        <button id="prevDay" class="icon-btn" type="button" aria-label="Previous day">‹</button>
+        <div>
+          <h2 id="entryDateHeading"></h2>
+          <p id="entryAverage" class="subtle">No ratings yet</p>
+        </div>
+        <button id="nextDay" class="icon-btn" type="button" aria-label="Next day">›</button>
+      </div>
+      <div id="ratingRows" class="rating-rows"></div>
+      <div id="saveStatus" class="save-status" aria-live="polite">Saved on this device</div>
+    </section>
+
+    <section class="card calendar-card" aria-labelledby="calendarHeading">
+      <div class="section-head">
+        <button id="prevMonth" class="icon-btn" type="button" aria-label="Previous month">‹</button>
+        <h2 id="calendarHeading"></h2>
+        <button id="nextMonth" class="icon-btn" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <div class="legend" aria-label="Average rating color scale">
+        <span>1</span><i class="legend-swatch s1"></i><i class="legend-swatch s2"></i><i class="legend-swatch s3"></i><i class="legend-swatch s4"></i><i class="legend-swatch s5"></i><span>5</span>
+      </div>
+    </section>
+
+    <section class="card trends-card" aria-labelledby="trendsHeading">
+      <div class="section-head simple">
+        <h2 id="trendsHeading">Trends</h2>
+        <select id="trendRange" aria-label="Trend range">
+          <option value="7">7 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </div>
+      <div class="trend-summary">
+        <div><strong id="rangeAvg">—</strong><span>overall avg</span></div>
+        <div><strong id="daysLogged">0</strong><span>days logged</span></div>
+        <div><strong id="bestMeal">—</strong><span>strongest meal</span></div>
+      </div>
+      <div id="trendBars" class="trend-bars" aria-label="Daily average trend"></div>
+      <div id="mealAverages" class="meal-averages"></div>
+    </section>
+
+    <details class="card settings-card">
+      <summary>Backup your ratings</summary>
+      <p>Your ratings stay in this browser on this device. Export a backup occasionally so you can restore them if you clear browser data or switch phones.</p>
+      <div class="backup-row">
+        <button id="exportBtn" class="primary-btn" type="button">Export backup</button>
+        <label class="ghost-btn file-label" for="importFile">Import backup</label>
+        <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json" />
+      </div>
+      <p id="backupStatus" class="fineprint" aria-live="polite"></p>
+    </details>
+  </main>
+  <script>
+(() => {
+  const STORAGE_KEY = "diet-checkin-v1";
+  const meals = ["breakfast", "lunch", "dinner", "snack"];
+  const mealNames = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+  const $ = (id) => document.getElementById(id);
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function addDays(d, n) {
+    const x = new Date(d);
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function avgEntry(entry) {
+    if (!entry) return null;
+    const vals = meals.map((m) => Number(entry[m])).filter((n) => n >= 1 && n <= 5);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  }
+  function bucket(avg) {
+    return avg == null ? "" : `r${Math.max(1, Math.min(5, Math.round(avg)))}`;
+  }
+  function cleanData(candidate) {
+    const result = { entries: {} };
+    if (!candidate || typeof candidate !== "object" || !candidate.entries || typeof candidate.entries !== "object") return result;
+    for (const [key, raw] of Object.entries(candidate.entries)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !raw || typeof raw !== "object") continue;
+      const entry = {};
+      for (const meal of meals) {
+        const n = Number(raw[meal]);
+        if (Number.isInteger(n) && n >= 1 && n <= 5) entry[meal] = n;
+      }
+      if (Object.keys(entry).length) result.entries[key] = entry;
+    }
+    return result;
+  }
+  function loadLocal() {
+    try {
+      return cleanData(JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+    } catch {
+      return { entries: {} };
+    }
+  }
+
+  let data = loadLocal();
+  let selected = new Date();
+  selected.setHours(12, 0, 0, 0);
+  let calendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12);
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    $("saveStatus").textContent = "Saved on this device";
+  }
+
+  function renderEntry() {
+    const key = dateKey(selected);
+    const entry = data.entries[key] || {};
+    $("entryDateHeading").textContent = selected.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    const a = avgEntry(entry);
+    $("entryAverage").textContent = a == null ? "No ratings yet" : `${a.toFixed(1)} / 5 daily average`;
+    const root = $("ratingRows");
+    root.replaceChildren();
+
+    for (const meal of meals) {
+      const row = document.createElement("div");
+      row.className = "rating-row";
+      const label = document.createElement("div");
+      label.className = "rating-label";
+      label.textContent = mealNames[meal];
+      const stars = document.createElement("div");
+      stars.className = "stars";
+      stars.setAttribute("role", "group");
+      stars.setAttribute("aria-label", `${mealNames[meal]} rating`);
+
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `star ${Number(entry[meal]) >= i ? "active" : ""}`;
+        btn.textContent = "★";
+        btn.setAttribute("aria-label", `${i} star${i === 1 ? "" : "s"}`);
+        btn.setAttribute("aria-pressed", Number(entry[meal]) === i ? "true" : "false");
+        btn.addEventListener("click", () => {
+          const current = data.entries[key] || {};
+          current[meal] = Number(current[meal]) === i ? null : i;
+          data.entries[key] = current;
+          if (meals.every((m) => current[m] == null)) delete data.entries[key];
+          saveLocal();
+          renderAll();
+        });
+        stars.appendChild(btn);
+      }
+      row.append(label, stars);
+      root.appendChild(row);
+    }
+  }
+
+  function renderCalendar() {
+    $("calendarHeading").textContent = calendarMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const grid = $("calendarGrid");
+    grid.replaceChildren();
+    const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1, 12);
+    const count = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+
+    for (let i = 0; i < first.getDay(); i++) {
+      const x = document.createElement("div");
+      x.className = "calendar-day empty";
+      grid.appendChild(x);
+    }
+
+    const todayKey = dateKey(new Date());
+    for (let day = 1; day <= count; day++) {
+      const d = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day, 12);
+      const key = dateKey(d);
+      const a = avgEntry(data.entries[key]);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `calendar-day ${bucket(a)} ${key === dateKey(selected) ? "selected" : ""} ${key === todayKey ? "today" : ""}`;
+      const num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = String(day);
+      const av = document.createElement("span");
+      av.className = "day-avg";
+      av.textContent = a == null ? "" : a.toFixed(1);
+      btn.append(num, av);
+      btn.setAttribute("aria-label", `${d.toLocaleDateString()}${a == null ? ", no rating" : `, average ${a.toFixed(1)} out of 5`}`);
+      btn.addEventListener("click", () => {
+        selected = d;
+        renderEntry();
+        renderCalendar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderTrends() {
+    const days = Number($("trendRange").value || 30);
+    const end = new Date();
+    end.setHours(12, 0, 0, 0);
+    const series = [];
+    const mealVals = Object.fromEntries(meals.map((m) => [m, []]));
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = addDays(end, -i);
+      const e = data.entries[dateKey(d)];
+      const a = avgEntry(e);
+      series.push({ d, a });
+      if (e) for (const m of meals) if (Number(e[m]) >= 1) mealVals[m].push(Number(e[m]));
+    }
+
+    const logged = series.filter((x) => x.a != null);
+    const overall = logged.length ? logged.reduce((s, x) => s + x.a, 0) / logged.length : null;
+    $("rangeAvg").textContent = overall == null ? "—" : overall.toFixed(1);
+    $("daysLogged").textContent = String(logged.length);
+
+    const mealAvgs = meals.map((m) => ({
+      m,
+      a: mealVals[m].length ? mealVals[m].reduce((a, b) => a + b, 0) / mealVals[m].length : null,
+    }));
+    const best = mealAvgs.filter((x) => x.a != null).sort((a, b) => b.a - a.a)[0];
+    $("bestMeal").textContent = best ? mealNames[best.m] : "—";
+
+    const bars = $("trendBars");
+    bars.replaceChildren();
+    for (const x of series) {
+      const b = document.createElement("div");
+      b.className = `trend-bar ${x.a == null ? "empty" : ""}`;
+      b.style.height = `${x.a == null ? 2 : (x.a / 5) * 100}%`;
+      b.title = `${x.d.toLocaleDateString()}: ${x.a == null ? "No rating" : x.a.toFixed(1)}`;
+      bars.appendChild(b);
+    }
+
+    const mealRoot = $("mealAverages");
+    mealRoot.replaceChildren();
+    for (const x of mealAvgs) {
+      const c = document.createElement("div");
+      c.className = "meal-avg";
+      const strong = document.createElement("strong");
+      strong.textContent = x.a == null ? "—" : x.a.toFixed(1);
+      const span = document.createElement("span");
+      span.textContent = mealNames[x.m];
+      c.append(strong, span);
+      mealRoot.appendChild(c);
+    }
+  }
+
+  function exportBackup() {
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries: data.entries }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `diet-checkin-backup-${dateKey(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    $("backupStatus").textContent = "Backup exported.";
+  }
+
+  async function importBackup(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const cleaned = cleanData(parsed);
+      const count = Object.keys(cleaned.entries).length;
+      if (!count && Object.keys(parsed?.entries || {}).length) throw new Error("No valid entries found");
+      data = cleaned;
+      saveLocal();
+      renderAll();
+      $("backupStatus").textContent = `Imported ${count} day${count === 1 ? "" : "s"}.`;
+    } catch {
+      $("backupStatus").textContent = "That file does not look like a valid Diet Check-In backup.";
+    } finally {
+      $("importFile").value = "";
+    }
+  }
+
+  function renderAll() {
+    renderEntry();
+    renderCalendar();
+    renderTrends();
+  }
+
+  $("prevDay").addEventListener("click", () => {
+    selected = addDays(selected, -1);
+    calendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12);
+    renderAll();
+  });
+  $("nextDay").addEventListener("click", () => {
+    selected = addDays(selected, 1);
+    calendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12);
+    renderAll();
+  });
+  $("todayBtn").addEventListener("click", () => {
+    selected = new Date();
+    selected.setHours(12, 0, 0, 0);
+    calendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1, 12);
+    renderAll();
+  });
+  $("prevMonth").addEventListener("click", () => {
+    calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1, 12);
+    renderCalendar();
+  });
+  $("nextMonth").addEventListener("click", () => {
+    calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1, 12);
+    renderCalendar();
+  });
+  $("trendRange").addEventListener("change", renderTrends);
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importFile").addEventListener("change", (event) => importBackup(event.target.files?.[0]));
+
+  renderAll();
+})();
+
+  </script>
+</body>
+</html>
