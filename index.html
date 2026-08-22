@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f8f4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Diet Check-In" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23275f3d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%22118%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.96%22%2F%3E%3Cpath%20d%3D%22M167%20213c19%2018%2044%2028%2089%2028s70-10%2089-28%22%20fill%3D%22none%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M209%20177h1M302%20177h1%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2230%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M155%20355h202%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M181%20355l38-42%2035%2028%2047-58%2030%2036%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23275f3d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%22118%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.96%22%2F%3E%3Cpath%20d%3D%22M167%20213c19%2018%2044%2028%2089%2028s70-10%2089-28%22%20fill%3D%22none%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M209%20177h1M302%20177h1%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2230%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M155%20355h202%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M181%20355l38-42%2035%2028%2047-58%2030%2036%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <meta name="description" content="A simple daily diet effort tracker with meal ratings, calendar colors, and trends." />
   <title>Daily Diet Check-In</title>
   <style>
@@ -423,6 +430,16 @@ select,input { min-height:44px; border-radius:12px; border:1px solid var(--borde
   renderAll();
 })();
 
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((error) => {
+          console.warn("Service worker registration failed:", error);
+        });
+      });
+    }
   </script>
 </body>
 </html>

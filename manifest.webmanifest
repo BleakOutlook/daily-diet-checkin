@@ -1,0 +1,22 @@
+{
+  "name": "Daily Diet Check-In",
+  "short_name": "Diet Check-In",
+  "description": "Rate breakfast, lunch, dinner, and snacks, then track daily averages and trends.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f1",
+  "theme_color": "#275f3d",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23275f3d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22210%22%20r%3D%22118%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.96%22%2F%3E%3Cpath%20d%3D%22M167%20213c19%2018%2044%2028%2089%2028s70-10%2089-28%22%20fill%3D%22none%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2228%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M209%20177h1M302%20177h1%22%20stroke%3D%22%23275f3d%22%20stroke-width%3D%2230%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M155%20355h202%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M181%20355l38-42%2035%2028%2047-58%2030%2036%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
